@@ -205,6 +205,39 @@ export default function KalendarzClient({ events }: KalendarzClientProps) {
     return events.filter((event) => eventIsPast(event)).length;
   }, [events]);
 
+  const currentYear = new Date().getFullYear();
+  const nextYear = currentYear + 1;
+
+  const currentYearEvents = useMemo(() => {
+    return events.filter(
+      (event) => new Date(event.startDate).getFullYear() === currentYear
+    );
+  }, [events, currentYear]);
+
+  const currentYearUpcoming = useMemo(() => {
+    return currentYearEvents.filter(
+      (event) => !eventIsPast(event) && event.status !== "cancelled"
+    );
+  }, [currentYearEvents]);
+
+  const nextYearEvents = useMemo(() => {
+    return events.filter(
+      (event) => new Date(event.startDate).getFullYear() === nextYear
+    );
+  }, [events, nextYear]);
+
+  const hasActiveFilters =
+    filters.search !== INITIAL_FILTERS.search ||
+    filters.countryCode !== INITIAL_FILTERS.countryCode ||
+    filters.month !== INITIAL_FILTERS.month ||
+    filters.eventType !== INITIAL_FILTERS.eventType ||
+    filters.admissionType !== INITIAL_FILTERS.admissionType ||
+    filters.showPast !== INITIAL_FILTERS.showPast;
+
+  const seasonFinished =
+    currentYearEvents.length > 0 && currentYearUpcoming.length === 0;
+  const nextYearIsEmpty = nextYearEvents.length === 0;
+
   const totalCountries = countries.length;
 
   return (
@@ -214,9 +247,11 @@ export default function KalendarzClient({ events }: KalendarzClientProps) {
         .calendar-hero{
           position:relative;
           overflow:hidden;
-          padding:clamp(var(--space-10),7vw,var(--space-20)) 0;
+          padding:clamp(var(--space-10),7vw,var(--space-20)) 0 clamp(var(--space-12),8vw,var(--space-24));
           border-bottom:1px solid var(--color-divider);
-          background:var(--color-surface);
+          background:
+            linear-gradient(180deg,color-mix(in srgb,var(--color-surface-offset) 72%,transparent),transparent 72%),
+            var(--color-surface);
         }
         .calendar-hero::before{
           content:"";
@@ -224,8 +259,12 @@ export default function KalendarzClient({ events }: KalendarzClientProps) {
           inset:0;
           pointer-events:none;
           background:
-            radial-gradient(ellipse 60% 70% at 100% 0%,color-mix(in srgb,var(--color-accent) 8%,transparent),transparent 70%),
-            radial-gradient(ellipse 44% 58% at 0% 100%,color-mix(in srgb,var(--color-gold) 7%,transparent),transparent 74%);
+            linear-gradient(90deg,color-mix(in srgb,var(--color-divider) 38%,transparent) 1px,transparent 1px),
+            linear-gradient(color-mix(in srgb,var(--color-divider) 28%,transparent) 1px,transparent 1px),
+            radial-gradient(ellipse 60% 70% at 100% 0%,color-mix(in srgb,var(--color-accent) 11%,transparent),transparent 70%),
+            radial-gradient(ellipse 44% 58% at 0% 100%,color-mix(in srgb,var(--color-gold) 8%,transparent),transparent 74%);
+          background-size:48px 48px,48px 48px,auto,auto;
+          mask-image:linear-gradient(to bottom,black,transparent 92%);
         }
         .calendar-hero-deco{
           position:absolute;
@@ -264,34 +303,71 @@ export default function KalendarzClient({ events }: KalendarzClientProps) {
         }
         .calendar-back:hover{color:var(--color-accent)}
         .calendar-title{
-          max-width:16ch;
+          max-width:14ch;
           font-family:var(--font-display);
-          font-weight:900;
-          font-size:var(--text-2xl);
-          line-height:1.02;
-          letter-spacing:-.045em;
+          font-weight:950;
+          font-size:clamp(2.8rem,7vw,5.8rem);
+          line-height:.94;
+          letter-spacing:-.06em;
           margin-bottom:var(--space-5);
         }
         .calendar-title-accent{color:var(--color-accent)}
         .calendar-subtitle{
-          max-width:60ch;
-          font-size:var(--text-base);
+          max-width:58ch;
+          font-size:clamp(var(--text-sm),1.6vw,var(--text-base));
           color:var(--color-text-muted);
           line-height:1.75;
         }
-        .calendar-stats{
+        .calendar-hero-meta{
           display:flex;
-          align-items:stretch;
+          align-items:center;
+          gap:var(--space-3);
           flex-wrap:wrap;
-          gap:var(--space-6);
+          margin-bottom:var(--space-5);
+        }
+        .calendar-year-pill{
+          display:inline-flex;
+          align-items:center;
+          gap:var(--space-2);
+          min-height:34px;
+          padding:0 var(--space-3);
+          border-radius:var(--radius-full);
+          color:var(--color-accent);
+          background:var(--color-accent-subtle);
+          border:1px solid color-mix(in srgb,var(--color-accent) 26%,transparent);
+          font-size:var(--text-xs);
+          font-weight:850;
+          letter-spacing:.06em;
+          text-transform:uppercase;
+        }
+        .calendar-stats{
+          display:grid;
+          grid-template-columns:repeat(4,minmax(0,1fr));
+          gap:var(--space-3);
+          max-width:850px;
           margin-top:var(--space-10);
         }
         .calendar-stat{
-          min-width:122px;
-          padding-right:var(--space-6);
-          border-right:1px solid var(--color-divider);
+          position:relative;
+          min-width:0;
+          padding:var(--space-4);
+          border:1px solid var(--color-border);
+          border-radius:var(--radius-xl);
+          background:color-mix(in srgb,var(--color-surface) 86%,transparent);
+          backdrop-filter:blur(10px);
+          box-shadow:0 10px 30px rgba(0,0,0,.035);
         }
-        .calendar-stat:last-child{border-right:0}
+        .calendar-stat::after{
+          content:"";
+          position:absolute;
+          top:var(--space-3);
+          right:var(--space-3);
+          width:7px;
+          height:7px;
+          border-radius:50%;
+          background:var(--color-divider);
+        }
+        .calendar-stat--accent::after{background:var(--color-accent);box-shadow:0 0 0 4px var(--color-accent-subtle)}
         .calendar-stat-value{
           display:block;
           font-family:var(--font-display);
@@ -312,8 +388,10 @@ export default function KalendarzClient({ events }: KalendarzClientProps) {
         }
         .calendar-content{
           max-width:var(--content-default);
-          margin:0 auto;
-          padding:var(--space-8) clamp(var(--space-4),4vw,var(--space-8));
+          margin:-34px auto 0;
+          padding:0 clamp(var(--space-4),4vw,var(--space-8)) var(--space-8);
+          position:relative;
+          z-index:2;
         }
         .calendar-section-heading{
           display:flex;
@@ -394,6 +472,93 @@ export default function KalendarzClient({ events }: KalendarzClientProps) {
           color:var(--color-text-faint);
           margin:0 auto var(--space-5);
         }
+        .calendar-season-finished{
+          position:relative;
+          overflow:hidden;
+          margin-top:var(--space-8);
+          padding:clamp(var(--space-6),5vw,var(--space-10));
+          border:1px solid color-mix(in srgb,var(--color-accent) 26%,var(--color-divider));
+          border-radius:var(--radius-2xl);
+          background:
+            radial-gradient(circle at 100% 0%,color-mix(in srgb,var(--color-accent) 10%,transparent),transparent 38%),
+            var(--color-surface);
+        }
+        .calendar-season-finished::after{
+          content:"✈";
+          position:absolute;
+          right:-1rem;
+          bottom:-3.25rem;
+          font-size:clamp(7rem,17vw,12rem);
+          line-height:1;
+          color:var(--color-accent);
+          opacity:.045;
+          transform:rotate(-12deg);
+          pointer-events:none;
+        }
+        .calendar-season-kicker{
+          display:inline-flex;
+          align-items:center;
+          gap:var(--space-2);
+          margin-bottom:var(--space-3);
+          color:var(--color-accent);
+          font-size:var(--text-xs);
+          font-weight:800;
+          letter-spacing:.09em;
+          text-transform:uppercase;
+        }
+        .calendar-season-title{
+          position:relative;
+          z-index:1;
+          max-width:24ch;
+          font-family:var(--font-display);
+          font-size:var(--text-xl);
+          font-weight:900;
+          letter-spacing:-.035em;
+          line-height:1.08;
+          margin-bottom:var(--space-3);
+        }
+        .calendar-season-copy{
+          position:relative;
+          z-index:1;
+          max-width:64ch;
+          color:var(--color-text-muted);
+          font-size:var(--text-sm);
+          line-height:1.7;
+        }
+        .calendar-next-year-note{
+          position:relative;
+          z-index:1;
+          display:flex;
+          align-items:flex-start;
+          gap:var(--space-3);
+          max-width:720px;
+          margin-top:var(--space-6);
+          padding:var(--space-5);
+          border:1px solid var(--color-divider);
+          border-radius:var(--radius-xl);
+          background:var(--color-surface-offset);
+        }
+        .calendar-next-year-note strong{
+          display:block;
+          margin-bottom:var(--space-1);
+          color:var(--color-text);
+          font-family:var(--font-display);
+          font-size:var(--text-base);
+          font-weight:850;
+        }
+        .calendar-next-year-note p{
+          color:var(--color-text-muted);
+          font-size:var(--text-sm);
+          line-height:1.6;
+        }
+        .calendar-season-actions{
+          position:relative;
+          z-index:1;
+          display:flex;
+          gap:var(--space-3);
+          flex-wrap:wrap;
+          margin-top:var(--space-6);
+        }
         .calendar-cta{
           position:relative;
           overflow:hidden;
@@ -439,10 +604,10 @@ export default function KalendarzClient({ events }: KalendarzClientProps) {
           .calendar-hero{padding-block:var(--space-10)}
           .calendar-title{font-size:clamp(2rem,10vw,3rem)}
           .calendar-subtitle{font-size:var(--text-sm)}
-          .calendar-stats{gap:var(--space-4);margin-top:var(--space-8)}
-          .calendar-stat{min-width:calc(50% - var(--space-2));padding-right:0;border-right:0}
+          .calendar-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-3);margin-top:var(--space-8)}
+          .calendar-stat{padding:var(--space-3)}
           .calendar-stat-value{font-size:var(--text-lg)}
-          .calendar-content{padding-top:var(--space-6)}
+          .calendar-content{margin-top:-22px;padding-top:0}
           .calendar-cta{padding:var(--space-6)}
           .calendar-cta .btn{width:100%}
         }
@@ -461,10 +626,16 @@ export default function KalendarzClient({ events }: KalendarzClientProps) {
               Strona główna
             </Link>
 
-            <span className="badge" style={{ marginBottom:"var(--space-4)" }}>
-              <CalendarDays size={12} />
-              Aktualny kalendarz
-            </span>
+            <div className="calendar-hero-meta">
+              <span className="badge">
+                <CalendarDays size={12} />
+                Aktualny kalendarz
+              </span>
+              <span className="calendar-year-pill">
+                <Sparkles size={12} />
+                Sezon {currentYear}
+              </span>
+            </div>
 
             <h1 className="calendar-title">
               Kalendarz pokazów <span className="calendar-title-accent">lotniczych</span>
@@ -481,7 +652,7 @@ export default function KalendarzClient({ events }: KalendarzClientProps) {
                 <span className="calendar-stat-label">Opublikowanych wydarzeń</span>
               </div>
 
-              <div className="calendar-stat">
+              <div className="calendar-stat calendar-stat--accent">
                 <span className="calendar-stat-value" style={{ color:"var(--color-accent)" }}>
                   {totalUpcoming}
                 </span>
@@ -512,6 +683,50 @@ export default function KalendarzClient({ events }: KalendarzClientProps) {
             onChange={setFilters}
             onReset={() => setFilters(INITIAL_FILTERS)}
           />
+
+          {seasonFinished && nextYearIsEmpty && !hasActiveFilters && (
+            <section
+              className="calendar-season-finished"
+              aria-labelledby="season-finished-heading"
+            >
+              <p className="calendar-season-kicker">
+                <CheckCircle2 size={15} />
+                Sezon {currentYear}
+              </p>
+
+              <h2 id="season-finished-heading" className="calendar-season-title">
+                Sezon pokazów {currentYear} dobiegł końca
+              </h2>
+
+              <p className="calendar-season-copy">
+                Na ten rok nie mamy już nadchodzących wydarzeń w kalendarzu.
+                Zakończone terminy nadal możesz wyświetlić w archiwum.
+              </p>
+
+              <div className="calendar-next-year-note">
+                <Sparkles size={20} color="var(--color-gold)" aria-hidden />
+                <div>
+                  <strong>Kalendarz {nextYear}</strong>
+                  <p>
+                    Nie dodano jeszcze żadnych wydarzeń na {nextYear} rok.
+                    Kalendarz będzie uzupełniany wraz z pojawianiem się
+                    oficjalnych terminów organizatorów.
+                  </p>
+                </div>
+              </div>
+
+              <div className="calendar-season-actions">
+                <button
+                  className="btn btn-ghost"
+                  onClick={() =>
+                    setFilters({ ...INITIAL_FILTERS, showPast: true })
+                  }
+                >
+                  Zobacz zakończone wydarzenia {currentYear}
+                </button>
+              </div>
+            </section>
+          )}
 
           {nextEvent && (
             <section style={{ marginTop:"var(--space-8)" }} aria-labelledby="next-event-heading">
@@ -566,7 +781,10 @@ export default function KalendarzClient({ events }: KalendarzClientProps) {
             </section>
           )}
 
-          {!nextEvent && upcomingEvents.length === 0 && pastEvents.length === 0 && (
+          {hasActiveFilters &&
+            !nextEvent &&
+            upcomingEvents.length === 0 &&
+            pastEvents.length === 0 && (
             <section className="calendar-empty">
               <div className="calendar-empty-icon">
                 <MapPin size={23} />
@@ -583,7 +801,7 @@ export default function KalendarzClient({ events }: KalendarzClientProps) {
             </section>
           )}
 
-          {events.length === 0 && (
+          {events.length === 0 && !hasActiveFilters && (
             <section className="calendar-empty">
               <div className="calendar-empty-icon">
                 <CalendarDays size={23} />
