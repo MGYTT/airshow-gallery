@@ -32,7 +32,6 @@ interface FileItem {
 
 const MAX_SIZE_MB = 20;
 const ACCEPTED    = ["image/jpeg", "image/png", "image/webp", "image/avif"];
-const ADMIN_SECRET = process.env.NEXT_PUBLIC_ADMIN_SECRET ?? "";
 
 function uid() { return `${Date.now()}-${Math.random().toString(36).slice(2)}`; }
 function fmtSize(b: number) {
@@ -74,9 +73,7 @@ export default function UploadPage() {
   useEffect(() => {
     async function loadShows() {
       try {
-        const res = await fetch("/api/shows?all=true", {
-          headers: { "x-admin-secret": ADMIN_SECRET },
-        });
+        const res = await fetch("/api/shows?all=true");
         if (!res.ok) throw new Error();
         const data: Show[] = await res.json();
         setShows(data);

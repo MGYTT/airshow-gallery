@@ -1,12 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
-
-function isAdmin(req: NextRequest) {
-  return req.cookies.get("admin_session")?.value === "true";
-}
+import { isAdminRequest } from "@/lib/auth/adminSession";
 
 export async function POST(req: NextRequest) {
-  if (!isAdmin(req)) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!(await isAdminRequest(req))) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const formData = await req.formData();
   const file     = formData.get("file")     as File | null;

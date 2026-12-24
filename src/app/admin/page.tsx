@@ -24,9 +24,7 @@ export default function AdminDashboard() {
     async function load() {
       try {
         const [showsRes, photosRes] = await Promise.all([
-          fetch("/api/shows?all=true", {
-            headers: { "x-admin-secret": process.env.NEXT_PUBLIC_ADMIN_SECRET ?? "" },
-          }),
+          fetch("/api/shows?all=true"),
           fetch("/api/photos"),
         ]);
         const showsData: AirShow[] = showsRes.ok ? await showsRes.json() : [];

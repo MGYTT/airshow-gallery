@@ -1,19 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { isAdminRequest } from "@/lib/auth/adminSession";
 import {
   mapAirshowEvent,
   type DbAirshowEvent,
 } from "@/lib/supabase/types";
 
-function isAdmin(request: NextRequest) {
-  return request.cookies.get("admin_session")?.value === "true";
-}
-
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
   const all = searchParams.get("all") === "true";
 
-  if (all && !isAdmin(request)) {
+  if (all && !(await isAdminRequest(request))) {
     return NextResponse.json(
       { error: "Unauthorized" },
       { status: 401 }

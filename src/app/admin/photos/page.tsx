@@ -8,10 +8,9 @@ import {
 import Image from "next/image";
 import Link from "next/link";
 
-const ADMIN_SECRET = process.env.NEXT_PUBLIC_ADMIN_SECRET ?? "";
-
+// Autoryzacja podpisaną sesją admina (httpOnly cookie) — bez sekretów w kliencie.
 function adminHeaders(json = true) {
-  const h: Record<string, string> = { "x-admin-secret": ADMIN_SECRET };
+  const h: Record<string, string> = {};
   if (json) h["Content-Type"] = "application/json";
   return h;
 }
