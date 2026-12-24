@@ -1,10 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { isAdminRequest } from "@/lib/auth/adminSession";
 import { mapShow } from "@/lib/supabase/types";
-
-function isAdmin(req: NextRequest) {
-  return req.cookies.get("admin_session")?.value === "true";
-}
 
 function slugify(name: string) {
   return name.toLowerCase()
@@ -39,7 +36,7 @@ export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
   const all = searchParams.get("all") === "true";
 
-  if (all && !isAdmin(req)) {
+  if (all && !(await isAdminRequest(req))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
@@ -61,7 +58,7 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  if (!isAdmin(req)) {
+  if (!(await isAdminRequest(req))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 

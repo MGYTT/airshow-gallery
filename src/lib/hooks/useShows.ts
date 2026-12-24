@@ -1,15 +1,13 @@
 import { useState, useEffect } from "react";
 
-const ADMIN_SECRET = process.env.NEXT_PUBLIC_ADMIN_SECRET ?? "";
-
+// Autoryzacja odbywa się podpisaną sesją admina (httpOnly cookie),
+// wysyłaną automatycznie z żądaniami same-origin.
 function adminHeaders() {
-  return { "x-admin-secret": ADMIN_SECRET, "Content-Type": "application/json" };
+  return { "Content-Type": "application/json" };
 }
 
 export async function fetchShows(all = false) {
-  const res = await fetch(`/api/shows${all ? "?all=true" : ""}`,
-    all ? { headers: adminHeaders() } : {}
-  );
+  const res = await fetch(`/api/shows${all ? "?all=true" : ""}`);
   if (!res.ok) throw new Error("Błąd pobierania pokazów");
   return res.json();
 }
@@ -56,7 +54,6 @@ export async function deletePhoto(id: string) {
 export async function uploadPhoto(formData: FormData) {
   const res = await fetch("/api/upload", {
     method: "POST",
-    headers: { "x-admin-secret": ADMIN_SECRET },
     body: formData,
   });
   if (!res.ok) throw new Error((await res.json()).error);

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { isAdminRequest } from "@/lib/auth/adminSession";
 import {
   mapBlogPost,
   type BlogCategory,
@@ -14,10 +15,6 @@ const VALID_CATEGORIES: BlogCategory[] = [
   "przewodniki",
   "sprzet",
 ];
-
-function isAdmin(request: NextRequest) {
-  return request.cookies.get("admin_session")?.value === "true";
-}
 
 function slugify(value: string) {
   return value
@@ -97,7 +94,7 @@ export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  if (!isAdmin(request)) {
+  if (!(await isAdminRequest(request))) {
     return NextResponse.json(
       { error: "Unauthorized" },
       { status: 401 }
@@ -135,7 +132,7 @@ export async function PATCH(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  if (!isAdmin(request)) {
+  if (!(await isAdminRequest(request))) {
     return NextResponse.json(
       { error: "Unauthorized" },
       { status: 401 }
@@ -358,7 +355,7 @@ export async function DELETE(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  if (!isAdmin(request)) {
+  if (!(await isAdminRequest(request))) {
     return NextResponse.json(
       { error: "Unauthorized" },
       { status: 401 }

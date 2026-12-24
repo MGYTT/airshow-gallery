@@ -5,7 +5,6 @@ import {
   X, Upload, Search, Check, Loader2, AlertCircle,
   Image as ImageIcon, Film, RefreshCw, FolderOpen,
 } from "lucide-react";
-import { supabaseAdmin } from "@/lib/supabase/admin";
 
 interface MediaFile {
   name:       string;
@@ -21,16 +20,6 @@ interface MediaPickerProps {
   onClose:  () => void;
   accept?:  "image" | "video" | "all";
   title?:   string;
-}
-
-const IMAGE_EXTS = ["jpg", "jpeg", "png", "webp", "avif", "gif"];
-const VIDEO_EXTS = ["mp4", "webm", "mov", "avi"];
-
-function getType(name: string): "image" | "video" | null {
-  const ext = name.split(".").pop()?.toLowerCase() ?? "";
-  if (IMAGE_EXTS.includes(ext)) return "image";
-  if (VIDEO_EXTS.includes(ext)) return "video";
-  return null;
 }
 
 function formatSize(bytes?: number) {
@@ -66,63 +55,16 @@ export default function MediaPicker({
     setLoading(true);
     setError(null);
     try {
-      const { data: rootItems, error: rootErr } = await supabaseAdmin.storage
-        .from("photos")
-        .list("", { limit: 100 });
-
-      if (rootErr) throw new Error(rootErr.message);
-
-      const folderNames = (rootItems ?? [])
-        .filter(item => !item.id)
-        .map(item => item.name);
-
-      setFolders(folderNames);
-
-      const allFiles: MediaFile[] = [];
-
-      // Pliki w root
-      for (const f of (rootItems ?? []).filter(item => item.id)) {
-        const t = getType(f.name);
-        if (!t) continue;
-        const { data: { publicUrl } } = supabaseAdmin.storage
-          .from("photos").getPublicUrl(f.name);
-        allFiles.push({
-          name:      f.name,
-          url:       publicUrl,
-          type:      t,
-          folder:    "root",
-          size:      f.metadata?.size      as number | undefined,
-          createdAt: f.metadata?.lastModified as string | undefined,
-        });
+      // Lista plików pochodzi z chronionego endpointu admina — przeglądarka
+      // nie ma dostępu do klienta Supabase z kluczem service_role.
+      const res = await fetch("/api/admin/media", { credentials: "include" });
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        throw new Error(body.error ?? `Błąd ${res.status}`);
       }
-
-      // Pliki w podfolderach
-      for (const fld of folderNames) {
-        const { data: items, error: fldErr } = await supabaseAdmin.storage
-          .from("photos")
-          .list(fld, { limit: 200, sortBy: { column: "name", order: "desc" } });
-
-        if (fldErr) continue;
-
-        for (const f of (items ?? [])) {
-          if (!f.id) continue;
-          const t = getType(f.name);
-          if (!t) continue;
-          const path = `${fld}/${f.name}`;
-          const { data: { publicUrl } } = supabaseAdmin.storage
-            .from("photos").getPublicUrl(path);
-          allFiles.push({
-            name:      f.name,
-            url:       publicUrl,
-            type:      t,
-            folder:    fld,
-            size:      f.metadata?.size      as number | undefined,
-            createdAt: f.metadata?.lastModified as string | undefined,
-          });
-        }
-      }
-
-      setFiles(allFiles);
+      const data = (await res.json()) as { folders?: string[]; files?: MediaFile[] };
+      setFolders(data.folders ?? []);
+      setFiles(data.files ?? []);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Błąd wczytywania plików");
     } finally {

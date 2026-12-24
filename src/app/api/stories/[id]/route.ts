@@ -1,16 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { isAdminRequest } from "@/lib/auth/adminSession";
 
 type Ctx = { params: Promise<{ id: string }> };
 
-function isAdmin(req: NextRequest) {
-  return req.cookies.get("admin_session")?.value === "true";
-}
-
 export async function GET(req: NextRequest, { params }: Ctx) {
   const { id } = await params;
-  const admin  = isAdmin(req);
+  const admin  = await isAdminRequest(req);
 
   const supabase = await createClient();
 
@@ -37,7 +34,7 @@ export async function GET(req: NextRequest, { params }: Ctx) {
 
 export async function PATCH(req: NextRequest, { params }: Ctx) {
   const { id } = await params;
-  if (!isAdmin(req)) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!(await isAdminRequest(req))) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const body = await req.json();
 
@@ -54,7 +51,7 @@ export async function PATCH(req: NextRequest, { params }: Ctx) {
 
 export async function DELETE(req: NextRequest, { params }: Ctx) {
   const { id } = await params;
-  if (!isAdmin(req)) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!(await isAdminRequest(req))) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const { error } = await supabaseAdmin
     .from("stories")

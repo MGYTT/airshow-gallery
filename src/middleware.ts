@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
+import { isAdminRequest } from "@/lib/auth/adminSession";
 
-export function middleware(req: NextRequest) {
+export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
   // Przepuść stronę logowania i API auth bez sprawdzania
@@ -11,11 +12,10 @@ export function middleware(req: NextRequest) {
     return NextResponse.next();
   }
 
-  // Chroń wszystkie trasy /admin/*
+  // Chroń wszystkie trasy /admin/* — wymagana ważna, podpisana sesja.
+  // Samo ustawienie ciasteczka admin_session (np. na "true") nie wystarcza.
   if (pathname.startsWith("/admin")) {
-    const session = req.cookies.get("admin_session");
-
-    if (session?.value !== "true") {
+    if (!(await isAdminRequest(req))) {
       const loginUrl = new URL("/admin/login", req.url);
       // Zapamiętaj dokąd chciał trafić użytkownik
       loginUrl.searchParams.set("redirect", pathname);

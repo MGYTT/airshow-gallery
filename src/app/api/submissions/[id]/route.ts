@@ -1,18 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { isAdminRequest } from "@/lib/auth/adminSession";
 import { mapContentSubmission, type DbContentSubmission, type ContentSubmissionStatus } from "@/lib/supabase/types";
 
 const STATUSES: ContentSubmissionStatus[] = ["pending", "reviewing", "accepted", "rejected"];
-
-function isAdmin(req: NextRequest) {
-  return req.cookies.get("admin_session")?.value === "true";
-}
 
 export async function PATCH(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  if (!isAdmin(req)) {
+  if (!(await isAdminRequest(req))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 

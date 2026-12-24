@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { isAdminRequest } from "@/lib/auth/adminSession";
 import { mapContentSubmission, type DbContentSubmission, type ContentSubmissionType } from "@/lib/supabase/types";
 
 const TYPES: ContentSubmissionType[] = ["event_proposal", "correction"];
@@ -21,10 +22,6 @@ function validUrl(value: string) {
 function validEmail(value: string) {
   if (!value) return true;
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
-}
-
-function isAdmin(req: NextRequest) {
-  return req.cookies.get("admin_session")?.value === "true";
 }
 
 function errorResponse(error: string, status = 400) {
@@ -94,7 +91,7 @@ export async function POST(req: NextRequest) {
 }
 
 export async function GET(req: NextRequest) {
-  if (!isAdmin(req)) return errorResponse("Unauthorized", 401);
+  if (!(await isAdminRequest(req))) return errorResponse("Unauthorized", 401);
 
   const { searchParams } = new URL(req.url);
   const status = searchParams.get("status");

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { isAdminRequest } from "@/lib/auth/adminSession";
 import {
   type AirshowAdmissionType,
   type AirshowEventStatus,
@@ -69,10 +70,6 @@ type EventInsertPayload = {
 type BuildPayloadResult =
   | { ok: true; payload: EventInsertPayload }
   | { ok: false; error: string };
-
-function isAdmin(req: NextRequest) {
-  return req.cookies.get("admin_session")?.value === "true";
-}
 
 function jsonError(error: string, status: number) {
   return NextResponse.json({ error }, { status });
@@ -378,7 +375,7 @@ export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
   const all = searchParams.get("all") === "true";
 
-  if (all && !isAdmin(req)) {
+  if (all && !(await isAdminRequest(req))) {
     return jsonError("Unauthorized", 401);
   }
 
@@ -422,7 +419,7 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  if (!isAdmin(req)) {
+  if (!(await isAdminRequest(req))) {
     return jsonError("Unauthorized", 401);
   }
 

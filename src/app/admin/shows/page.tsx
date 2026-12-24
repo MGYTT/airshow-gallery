@@ -25,9 +25,9 @@ interface Show {
 
 const COUNTRIES = ["Polska","Niemcy","Francja","Wielka Brytania","USA","Czechy","Słowacja","Inne"];
 
-// Uwierzytelnienie odbywa się przez httpOnly cookie "admin_session"
+// Uwierzytelnienie odbywa się przez podpisaną sesję admina (httpOnly cookie)
 // (ustawiane przez /api/auth/login), które przeglądarka wysyła automatycznie
-// z każdym żądaniem same-origin. Nie potrzebujemy już nagłówka x-admin-secret.
+// z każdym żądaniem same-origin. Żadne sekrety nie trafiają do przeglądarki.
 function jsonHeaders(): Record<string, string> {
   return { "Content-Type": "application/json" };
 }

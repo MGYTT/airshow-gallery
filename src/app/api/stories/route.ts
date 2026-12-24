@@ -1,16 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
-
-function isAdmin(req: NextRequest) {
-  return req.cookies.get("admin_session")?.value === "true";
-}
+import { isAdminRequest } from "@/lib/auth/adminSession";
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
   const showId = searchParams.get("show_id");
   const all    = searchParams.get("all") === "true";
-  const admin  = isAdmin(req);
+  const admin  = await isAdminRequest(req);
 
   const supabase = await createClient();
 
@@ -38,7 +35,7 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  if (!isAdmin(req)) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!(await isAdminRequest(req))) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const body = await req.json();
 
