@@ -5,7 +5,7 @@ import {
   Images, Clapperboard, Star, TrendingUp,
   ArrowRight, Clock, Upload, Settings,
   ExternalLink, Eye, CheckCircle2, Globe,
-  Plane, Camera, Loader2, Play,
+  Plane, Camera, Loader2, Play, CalendarPlus, PenLine,
 } from "lucide-react";
 import Link from "next/link";
 
@@ -50,11 +50,12 @@ export default function AdminDashboard() {
   ];
 
   const QUICK_ACTIONS = [
-  { href: "/admin/photos/upload", label: "Dodaj nowe zdjęcia",       desc: "Upload z dysku lub przeciągnij pliki",      icon: Upload,      accent: true,  external: false },
-  { href: "/admin/shows",         label: "Zarządzaj pokazami",        desc: "Edytuj, ukryj, wyróżnij pokazy",           icon: Clapperboard,accent: false, external: false },
-  { href: "/admin/stories",       label: "Zarządzaj relacjami",       desc: "Twórz i edytuj relacje fotograficzne",      icon: Play,        accent: false, external: false, stories: true },
-  { href: "/admin/settings",      label: "Ustawienia strony",         desc: "Konfiguracja, motyw, dane autora",         icon: Settings,    accent: false, external: false },
-  { href: "/",                    label: "Podgląd strony publicznej", desc: "Otwórz stronę w nowej karcie",            icon: ExternalLink, accent: false, external: true  },
+  { href: "/admin/photos/upload", label: "Wgraj zdjęcia",             desc: "Wybierz z galerii telefonu",               icon: Upload,      accent: true,  external: false },
+  { href: "/admin/shows",         label: "Dodaj pokaz",               desc: "Nowy pokaz i jego galeria",                icon: Clapperboard,accent: false, external: false },
+  { href: "/admin/calendar/new",  label: "Dodaj wydarzenie",          desc: "Termin, program i dojazd w kalendarzu",    icon: CalendarPlus,accent: false, external: false },
+  { href: "/admin/blog",          label: "Nowy wpis na blog",         desc: "Relacja albo poradnik fotograficzny",      icon: PenLine,     accent: false, external: false },
+  { href: "/admin/stories",       label: "Zarządzaj relacjami",       desc: "Twórz i edytuj relacje fotograficzne",     icon: Play,        accent: false, external: false, stories: true },
+  { href: "/",                    label: "Podgląd strony publicznej", desc: "Otwórz stronę w nowej karcie",             icon: ExternalLink,accent: false, external: true  },
 ];
 
   const CHECKLIST = [
@@ -117,7 +118,7 @@ export default function AdminDashboard() {
 
       {/* Title */}
       <div style={{ marginBottom:"var(--space-8)" }}>
-        <h1 style={{ fontFamily:"var(--font-display)", fontWeight:900, fontSize:"var(--text-xl)", letterSpacing:"-0.03em", marginBottom:"var(--space-1)" }}>Dashboard</h1>
+        <h1 style={{ fontFamily:"var(--font-display)", fontWeight:900, fontSize:"var(--text-xl)", letterSpacing:"-0.03em", marginBottom:"var(--space-1)" }}>Pulpit</h1>
         <p style={{ fontSize:"var(--text-sm)", color:"var(--color-text-muted)" }}>{timeStr} · Witaj z powrotem! ✈️</p>
       </div>
 

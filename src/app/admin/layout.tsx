@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
+import "./admin-mobile.css";
 import {
   LayoutDashboard,
   Images,
@@ -21,6 +22,7 @@ import {
   CalendarDays,
   BookOpen,
   ClipboardCheck,
+  Ellipsis,
 } from "lucide-react";
 
 const NAV = [
@@ -94,6 +96,7 @@ export default function AdminLayout({
   const router = useRouter();
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
   const [dark, setDark] = useState(false);
   const [mounted, setMounted] = useState(false);
 
@@ -124,15 +127,16 @@ export default function AdminLayout({
 
   useEffect(() => {
     setSidebarOpen(false);
+    setMoreOpen(false);
   }, [pathname]);
 
   useEffect(() => {
-    document.body.style.overflow = sidebarOpen ? "hidden" : "";
+    document.body.style.overflow = sidebarOpen || moreOpen ? "hidden" : "";
 
     return () => {
       document.body.style.overflow = "";
     };
-  }, [sidebarOpen]);
+  }, [sidebarOpen, moreOpen]);
 
   if (pathname === "/admin/login") {
     return <>{children}</>;
@@ -641,6 +645,44 @@ export default function AdminLayout({
 
         <main className="admin-content">{children}</main>
       </div>
+
+        {/* Dolna nawigacja pod telefon */}
+        <nav className="admin-bottom-nav" aria-label="Nawigacja administratora">
+          <Link href="/admin" className={`admin-bottom-item ${pathname === "/admin" ? "active" : ""}`} aria-current={pathname === "/admin" ? "page" : undefined}>
+            <LayoutDashboard size={22} /> Pulpit
+          </Link>
+          <Link href="/admin/shows" className={`admin-bottom-item ${isActive("/admin/shows") ? "active" : ""}`} aria-current={isActive("/admin/shows") ? "page" : undefined}>
+            <Clapperboard size={22} /> Pokazy
+          </Link>
+          <Link href="/admin/photos" className={`admin-bottom-item ${isActive("/admin/photos") ? "active" : ""}`} aria-current={isActive("/admin/photos") ? "page" : undefined}>
+            <Images size={22} /> Zdjęcia
+          </Link>
+          <Link href="/admin/calendar" className={`admin-bottom-item ${isActive("/admin/calendar") ? "active" : ""}`} aria-current={isActive("/admin/calendar") ? "page" : undefined}>
+            <CalendarDays size={22} /> Kalendarz
+          </Link>
+          <button type="button" className={`admin-bottom-item ${["/admin/blog","/admin/stories","/admin/submissions","/admin/settings"].some((h) => isActive(h)) ? "active" : ""}`} aria-expanded={moreOpen} aria-haspopup="dialog" onClick={() => setMoreOpen(true)}>
+            <Ellipsis size={22} /> Więcej
+          </button>
+        </nav>
+
+        {moreOpen && (
+          <div className="admin-more-backdrop" onClick={() => setMoreOpen(false)}>
+            <div className="admin-more-sheet" role="dialog" aria-modal="true" aria-label="Więcej sekcji panelu" onClick={(e) => e.stopPropagation()}>
+              <div className="admin-more-grab" aria-hidden="true" />
+              <p className="admin-more-title">Więcej sekcji</p>
+              <div className="admin-more-grid">
+                <Link href="/admin/photos/upload" className={`admin-more-item ${isActive("/admin/photos/upload") ? "active" : ""}`}><Upload size={20} /> Dodaj zdjęcia</Link>
+                <Link href="/admin/blog" className={`admin-more-item ${isActive("/admin/blog") ? "active" : ""}`}><BookOpen size={20} /> Blog</Link>
+                <Link href="/admin/stories" className={`admin-more-item ${isActive("/admin/stories") ? "active" : ""}`}><Play size={20} /> Relacje</Link>
+                <Link href="/admin/submissions" className={`admin-more-item ${isActive("/admin/submissions") ? "active" : ""}`}><ClipboardCheck size={20} /> Zgłoszenia</Link>
+                <Link href="/admin/settings" className={`admin-more-item ${isActive("/admin/settings") ? "active" : ""}`}><Settings size={20} /> Ustawienia</Link>
+                <Link href="/" className="admin-more-item"><ChevronRight size={20} /> Strona publiczna</Link>
+                <button type="button" className="admin-more-item danger" onClick={handleLogout}><LogOut size={20} /> Wyloguj</button>
+                <button type="button" className="admin-more-item" onClick={() => setMoreOpen(false)}><X size={20} /> Zamknij</button>
+              </div>
+            </div>
+          </div>
+        )}
     </>
   );
 }
