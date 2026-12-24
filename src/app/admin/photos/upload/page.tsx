@@ -205,7 +205,7 @@ export default function UploadPage() {
       <div style={{ marginBottom: "var(--space-8)" }}>
         <h1 style={{ fontFamily: "var(--font-display)", fontWeight: 900, fontSize: "var(--text-xl)", letterSpacing: "-0.03em", marginBottom: "var(--space-1)" }}>Dodaj zdjęcia</h1>
         <p style={{ fontSize: "var(--text-sm)", color: "var(--color-text-muted)" }}>
-          Przeciągnij pliki lub wybierz z dysku · JPG, PNG, WebP, AVIF · Max {MAX_SIZE_MB} MB / plik
+          Wybierz zdjęcia z galerii telefonu lub przeciągnij pliki · JPG, PNG, WebP, AVIF · Max {MAX_SIZE_MB} MB / plik
         </p>
       </div>
 
@@ -236,7 +236,7 @@ export default function UploadPage() {
         onDrop={handleDrop}
         onClick={() => shows.length > 0 && inputRef.current?.click()}
         style={{ marginBottom: "var(--space-6)", opacity: shows.length === 0 ? 0.4 : 1, pointerEvents: shows.length === 0 ? "none" : "auto" }}
-        role="button" tabIndex={0} aria-label="Strefa przeciągania plików"
+        role="button" tabIndex={0} aria-label="Wybierz zdjęcia do wgrania"
         onKeyDown={e => e.key === "Enter" && inputRef.current?.click()}
       >
         <input ref={inputRef} type="file" accept="image/*" multiple style={{ display: "none" }} onChange={e => addFiles(Array.from(e.target.files ?? []))}/>
@@ -244,10 +244,10 @@ export default function UploadPage() {
           <CloudUpload size={52} style={{ margin: "0 auto" }}/>
         </div>
         <p style={{ fontFamily: "var(--font-display)", fontWeight: 700, fontSize: "var(--text-lg)", marginBottom: "var(--space-2)", color: dragging ? "var(--color-accent)" : "var(--color-text)", transition: "color .2s" }}>
-          {dragging ? "Upuść tutaj!" : "Przeciągnij zdjęcia tutaj"}
+          {dragging ? "Upuść tutaj!" : "Dodaj zdjęcia"}
         </p>
         <p style={{ fontSize: "var(--text-sm)", color: "var(--color-text-faint)" }}>
-          lub <span style={{ color: "var(--color-accent)", fontWeight: 600 }}>kliknij aby wybrać</span> z dysku
+          <span style={{ color: "var(--color-accent)", fontWeight: 700 }}>Dotknij, aby wybrać</span> z galerii telefonu
         </p>
         <div style={{ display: "flex", justifyContent: "center", gap: "var(--space-4)", marginTop: "var(--space-5)", flexWrap: "wrap" }}>
           {["JPG", "PNG", "WebP", "AVIF"].map(fmt => <span key={fmt} className="tag-chip">{fmt}</span>)}

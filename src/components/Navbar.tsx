@@ -46,6 +46,10 @@ export default function Navbar() {
     return pathname.startsWith(basePath);
   }, [pathname]);
 
+  // Panel administratora ma własną nawigację — publiczny pasek
+  // nakładał się na nagłówek admina, zwłaszcza na telefonie.
+  if (pathname.startsWith("/admin")) return null;
+
   return (
     <>
       <style>{`

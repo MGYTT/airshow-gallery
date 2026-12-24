@@ -53,16 +53,22 @@ export default function LoginForm() {
       if (res.ok) {
         router.push(redirect);
         router.refresh();
+      } else if (res.status === 429) {
+        const retryAfter = Number(res.headers.get("Retry-After")) || 900;
+        setAttempts(0);
+        setPin("");
+        setLockUntil(Date.now() + retryAfter * 1000);
+        setError("Za dużo nieudanych prób logowania. Poczekaj i spróbuj ponownie.");
       } else {
+        const data = await res.json().catch(() => null);
         const next = attempts + 1;
         setAttempts(next);
         setPin("");
-        if (next >= 3) {
-          setLockUntil(Date.now() + 30_000);
-          setError("Za dużo nieudanych prób. Odczekaj 30 sekund.");
-        } else {
-          setError(`Nieprawidłowy PIN. Pozostało prób: ${3 - next}`);
-        }
+        setError(
+          res.status === 401
+            ? "Nieprawidłowy PIN. Sprawdź i spróbuj ponownie."
+            : data?.error ?? "Nie udało się zalogować. Spróbuj ponownie."
+        );
       }
     } catch {
       setError("Błąd połączenia. Spróbuj ponownie.");
@@ -90,7 +96,7 @@ export default function LoginForm() {
         background: "var(--color-surface)",
         border: "1px solid var(--color-border)",
         borderRadius: "var(--radius-xl)",
-        padding: "var(--space-10)",
+        padding: "var(--space-8) var(--space-6)",
         boxShadow: "var(--shadow-lg)",
       }}>
         <div style={{ textAlign: "center", marginBottom: "var(--space-8)" }}>
@@ -143,7 +149,8 @@ export default function LoginForm() {
               autoFocus
               autoComplete="current-password"
               style={{
-                fontSize: "var(--text-lg)",
+                fontSize: 20,
+                minHeight: 60,
                 textAlign: "center",
                 letterSpacing: pin ? "0.4em" : "normal",
                 fontWeight: 700,
@@ -154,13 +161,14 @@ export default function LoginForm() {
 
             {error && (
               <p style={{
-                fontSize: "var(--text-xs)",
+                fontSize: "var(--text-sm)",
+                lineHeight: 1.5,
                 color: "var(--color-error, #ef4444)",
                 marginTop: "var(--space-2)",
                 textAlign: "center",
                 fontWeight: 600,
               }}>
-                {lockUntil ? `🔒 ${error} (${timeLeft}s)` : `✗ ${error}`}
+                {lockUntil ? `🔒 ${error} Pozostało: ${Math.floor(timeLeft / 60)}:${String(timeLeft % 60).padStart(2, "0")}` : `✗ ${error}`}
               </p>
             )}
           </div>
@@ -174,7 +182,8 @@ export default function LoginForm() {
               alignItems: "center",
               justifyContent: "center",
               gap: "var(--space-2)",
-              padding: "var(--space-3) var(--space-5)",
+              padding: "var(--space-4) var(--space-5)",
+              minHeight: 56,
               borderRadius: "var(--radius-md)",
               background: (lockUntil || !pin.trim() || loading)
                 ? "var(--color-surface-dynamic)"
@@ -184,7 +193,7 @@ export default function LoginForm() {
                 : "#fff",
               border: "none",
               cursor: (lockUntil || !pin.trim() || loading) ? "not-allowed" : "pointer",
-              fontSize: "var(--text-sm)",
+              fontSize: "var(--text-base)",
               fontWeight: 700,
               transition: "all .15s",
             }}

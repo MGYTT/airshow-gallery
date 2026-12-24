@@ -1,9 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Instagram, Mail, Camera, MapPin, ExternalLink, Heart } from "lucide-react";
 
 export default function Footer() {
+  const pathname = usePathname();
   const currentYear = new Date().getFullYear();
 
   const navigation = [
@@ -16,6 +18,8 @@ export default function Footer() {
     { href: "/#o-mnie", label: "O mnie" },
     { href: "/zgloszenie", label: "Zgłoś informację" },
   ];
+
+  if (pathname.startsWith("/admin")) return null;
 
   return (
     <>
